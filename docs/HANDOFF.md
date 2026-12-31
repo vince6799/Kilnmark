@@ -10,13 +10,14 @@
 |---|---|
 | 里程碑 | **M1 内核与流水线移植** |
 | 周期 | **R1 内核骨架 + FR-1** |
-| 阶段 | **S4 下一步决定**（待所有者确认方向后生成 Spec） |
+| 阶段 | **S3 ADR-0010 已起草（Proposed），待所有者 Accept** |
 | 当前任务 | —（Coding Plan 待 Spec Approve 后生成） |
 | 更新时间 | 2026-12-31 |
 
 ## 已完成（最近）
 
-- 2026-12-31 · **R1 S2 grill 完成**（`docs/grill/R1.md`）：G1 `npm test` 串联 Node + pytest；G2 SQLite 文件名 `kilnmark.sqlite`（ARCHITECTURE §3 / §9.3 同步修正）。S3 无需新 ADR（分层 / 迁移 / 鉴权已由 ADR-0005 / 0009 与 ARCHITECTURE 决定）。
+- 2026-12-31 · **R1 S3**：所有者在 S4 门禁前要求数据层为 PostgreSQL / MySQL 预留余地（grill G3 → 方案 B）；新建 **ADR-0010**「SQLAlchemy Core + Alembic」并取代 ADR-0005（0005 → Superseded，双向链接）。ADR-0010 正文已写完，等待所有者 Accept。
+- 2026-12-31 · **R1 S2 grill 完成**（`docs/grill/R1.md`）：G1 `npm test` 串联 Node + pytest；G2 SQLite 文件名 `kilnmark.sqlite`。
 - 2026-12-31 · 治理补齐（`5890112` → `8ada40f`）：PRD 修复；ARCHITECTURE / PROCESS / HANDOFF；AGENTS 规则 9–13；ADR-0005、0009 Accepted；M1 拆为 R1–R8。
 
 ## 测试状态
@@ -29,14 +30,14 @@
 
 ## 待决策 / 阻塞
 
-- 无阻塞。
+- **ADR-0010 等待所有者 Accept**（阻塞 R1 Spec 与实现）。Accept 后需同步：ARCHITECTURE §5.1 / §9.1 / §9.2 / §13（`schema_migrations` → Alembic；技术栈加 SQLAlchemy / Alembic；"明确不引入"列表删去 SQLAlchemy / Alembic）、ROADMAP（M1 前置 ADR 改为 0009 + 0010；R1 行）、PRD §11 加 ADR-0010 行、`docs/research/R1.md` §2 迁移格式。
 - 提醒：M2 开工前需人工 Accept ADR-0003、0004、0006（不阻塞 M1）。
 
 ## 下一步
 
-1. **S4 下一步决定**（门禁）：所有者确认「按调研结论与已澄清事实写 R1 Spec」后，生成 `docs/spec/R1.md`（PRD 增量 / HLD：模块与接口 / LLD：到文件与函数级，足以拆任务）。
-2. Spec 写完后进入 **S5 clean-agent review**（全新会话，≤3 轮）→ **S7 人工 Approve** → **S8 Coding Plan**（人工确认）→ TDD。
-3. 第一动作（门禁通过后）：起草 `docs/spec/R1.md`，LLD 需覆盖 `package.json` 脚本、`backend/pyproject.toml`、`db/connection + migrations + repositories`、`api/routers + dependencies`、`services/{profiles,projects}`、`cli.py` R1 子集、`conftest.py` 与 `test_m13_1.py` 的 1 行改动。
+1. 所有者审阅 ADR-0010 → 明确同意后，Agent 代为执行 `accept 0010`（规则 2）。
+2. Accept 后立即同步文档（见上「待决策」），提交，然后回到 **S4 下一步决定**（所有者确认方向）→ 起草 `docs/spec/R1.md`。
+3. 第一动作（Accept 后）：按 ADR-0010 修改 ARCHITECTURE §5.1 分层图中的 `db/migrations` 节点与 §9.2 迁移小节。
 
 ## 相关文件
 
