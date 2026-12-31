@@ -80,12 +80,14 @@
 | FR-2.1 | 工具循环 | OpenAI 兼容 `tools/tool_calls`；工具：`read_file` `write_file` `edit_file` `glob` `grep` `run_shell` `blocking_question`；`max_steps` 上限；可取消 | mock LLM 单测 |
 | FR-2.2 | LLM 客户端 | 流式聚合；408/409/429/5xx 重试；超时；错误脱敏 | 单测 |
 | FR-2.3 | 文件沙箱 | 仅 `files` 白名单内读写；路径穿越、绝对路径、符号链接逃逸一律拒绝并记 `sandbox.violation` | 单测 + 安全回归 |
-| FR-2.4 | Shell 沙箱 | shlex 分词后拒绝 `; && \|\| \| > <` 与反引号/`$(`；命令前缀必须在 `allowed_commands`；环境变量仅白名单（不含 API Key/会话 token）；无 git 工具 | 单测 |
+| FR-2.4 | Shell 沙箱 | shlex 分词后拒绝 shell 操作符（分号、AND、OR、管道、重定向，见表后注 ①）与反引号/`$(`；命令前缀必须在 `allowed_commands`；环境变量仅白名单（不含 API Key/会话 token）；无 git 工具 | 单测 |
 | FR-2.5 | 阻塞问题 | Agent 可提 `blocking_question`；若同时给出 `inferred_answer + inferred_from` 则自动记录为 `resolved_decision`，否则任务进入 `blocked` 等待人工 | 单测 |
 | FR-2.6 | Git 调度 | 每 Task 独立分支 `task/<id>` + worktree `.worktrees/<id>`（写入 `.git/info/exclude`）；仅本地 commit；按仓库加锁防 `index.lock` 竞争 | 单测 + 并发测试 |
 | FR-2.7 | 任务调度 | 按 `depends_on` 依赖图调度；并行上限取设置（默认 3）；依赖失败/blocked 的任务 `skipped` | 并发 ≤3、顺序正确 |
 | FR-2.8 | 重启恢复 | 服务重启后 `running` → `interrupted`，整 Task 重跑；已完成 Task 保留 | 单测 |
-| FR-2.9 | 任务 API/CLI | `GET/POST /api/projects/:id/tasks`、`GET /api/tasks/:id`、`POST /api/tasks/:id/run`；CLI `task create/list/show/run` | pytest + CLI 测试 |
+| FR-2.9 | 任务 API/CLI | `GET/POST /api/projects/:id/tasks`、`GET /api/tasks/:id`、`POST /api/tasks/:id/run`；CLI `task create · list · show · run` | pytest + CLI 测试 |
+
+> 注 ①：FR-2.4 拒绝的 shell 操作符为 `;` `&&` `||` `|` `>` `<`。
 
 ---
 

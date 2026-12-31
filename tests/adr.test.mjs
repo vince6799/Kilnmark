@@ -37,6 +37,7 @@ test("new 创建 Proposed 并同步索引；accept 需人工且拒绝 Agent 名�
   const d = await fixture();
   const f = await createAdr(d, "Use SQLite With Versioned Migrations");
   assert.equal(f, "0001-use-sqlite-with-versioned-migrations.md");
+  assert.match(await readFile(path.join(d, "docs/adr", f), "utf8"), /\nid: 0001\n/, "frontmatter id 必须四位补零，与文件名一致");
   await syncIndex(d);
   let r = await validateAdrDir(d);
   assert.equal(r.ok, true, r.errors.join("\n"));

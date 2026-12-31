@@ -67,7 +67,7 @@ export async function listAdrs(root = REPO) {
 }
 
 export function renderIndex(adrs) {
-  const rows = adrs.map((a) => `| ${a.id || pad4(a.num)} | ${a.title || a.file} | ${a.status || "—"} | ${a.date || "—"} | ${a.deciders.join(", ") || "—"} | [${a.file}](${a.file}) |`);
+  const rows = adrs.map((a) => `| ${pad4(a.num)} | ${a.title || a.file} | ${a.status || "—"} | ${a.date || "—"} | ${a.deciders.join(", ") || "—"} | [${a.file}](${a.file}) |`);
   return [INDEX_START, "", "| ADR | 标题 | 状态 | 日期 | 决策人 | 文件 |", "|-----|------|------|------|--------|------|", ...rows, "", INDEX_END].join("\n");
 }
 
@@ -165,7 +165,7 @@ export async function createAdr(root, title, { supersedes = [], by = "" } = {}) 
   const tpl = await readFile(path.join(root, ADR_DIR, TEMPLATE), "utf8");
   let text = tpl
     .replace(/^(id|title|status|date|deciders|supersedes|superseded_by):.*$/gm, "")
-    .replace(/^---\n/m, `---\nid: ${num}\ntitle: ${title}\nstatus: Proposed\ndate: ${today()}\ndeciders: []\nsupersedes: [${supersedes.join(", ")}]\nsuperseded_by: []\n`)
+    .replace(/^---\n/m, `---\nid: ${pad4(num)}\ntitle: ${title}\nstatus: Proposed\ndate: ${today()}\ndeciders: []\nsupersedes: [${supersedes.join(", ")}]\nsuperseded_by: []\n`)
     .replace(/^# ADR-NNNN:.*$/m, `# ADR-${pad4(num)}：${title}`);
   await writeFile(path.join(root, ADR_DIR, file), text);
   return file;

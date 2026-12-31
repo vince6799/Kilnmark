@@ -19,6 +19,7 @@ export const RULES = {
   MD006: "代码围栏缺少语言标记。修法：写成 ```bash / ```mermaid / ```text 等；确无语言用 ```text。",
   MD007: "行内反引号不配对。修法：补上缺失的 `；需要显示反引号本身用双反引号包裹。",
   MD008: "相对链接目标不存在。修法：改正路径，或创建目标文件；锚点不检查。",
+  MD009: "表格单元格内出现 \\|（GitHub 能渲染，但多数本地预览器会切坏表格）。修法：改写单元格避开管道符——命令列表用 ` · `，正则 / 操作符清单移到表格外的小节或代码块；确需保留时行末加 <!-- md-check:allow -->。",
   MD011: "Mermaid 首行不是合法图类型。修法：以 flowchart / graph / stateDiagram-v2 / sequenceDiagram / erDiagram 等开头。",
   MD012: "Mermaid flowchart 节点标签含 ( ) [ ] { } 却未加引号。修法：写成 ID[\"标签 (x)\"]。",
   MD013: "Mermaid subgraph 与 end 不配对。修法：每个 subgraph 补一个 end。",
@@ -114,6 +115,7 @@ export function checkMarkdown(text, filePath) {
         push("MD001", n, `表格列数不一致：期望 ${header} 列，实际 ${cellCount(raw)} 列`);
       }
       lastTableRow = idx + 1;
+      if (!allowed && /`[^`\n]*\\\|[^`\n]*`/.test(raw)) push("MD009", n, "表格单元格内出现 \\|（本地预览器会切坏表格）");
       return;
     }
     header = null;

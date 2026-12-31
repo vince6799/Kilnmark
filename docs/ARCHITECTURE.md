@@ -408,7 +408,7 @@ flowchart LR
 | 边界规则 | 实现 | 来源 |
 |---|---|---|
 | 文件白名单 | Task 的 `files` 列表；路径穿越、绝对路径、符号链接逃逸 → `SandboxViolation` + `events(sandbox.violation)` | FR-2.3 |
-| Shell 白名单 | shlex 分词后拒绝 `; && \|\| \| > <` 与反引号/`$(`；命令前缀 ∈ `allowed_commands` | FR-2.4 |
+| Shell 白名单 | shlex 分词后拒绝 shell 操作符（分号、AND、OR、管道、重定向，详见 PRD FR-2.4 注 ①）与反引号/`$(`；命令前缀 ∈ `allowed_commands` | FR-2.4 |
 | 环境变量脱敏 | 子进程 env 仅白名单变量；**不含 API Key、会话 token** | FR-2.4、NFR-2 |
 | 无 git 工具 | Agent 不能调用 git；只有 `GitOps`（由调度器驱动）执行 `git` | FR-2.6 |
 | 每任务独立 worktree | `task/<id>` 分支 + `.worktrees/<id>`（写入 `.git/info/exclude`）；按 `local_dir` 进程内锁防 `index.lock` 竞争 | FR-2.6 |

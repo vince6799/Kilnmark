@@ -13,7 +13,7 @@ const rules = (text) => checkMarkdown(text).map((i) => i.rule);
 const only = (text, rule) => checkMarkdown(text).filter((i) => i.rule === rule);
 
 test("MD001：表格各行列数与表头一致；表格内 \\| 转义不计为分隔符", () => {
-  assert.deepEqual(rules("| a | b |\n|---|---|\n| `x \\| y` | c |\n| d | e |"), []);
+  assert.deepEqual(only("| a | b |\n|---|---|\n| `x \\| y` | c |\n| d | e |", "MD001"), [], "\\| 不计为分隔符；它本身由 MD009 另行报告");
   const issues = checkMarkdown("| a | b |\n|---|---|\n| `p create|list` | c |");
   assert.equal(issues.length, 1);
   assert.equal(issues[0].rule, "MD001");
@@ -98,8 +98,15 @@ test("MD014：sequenceDiagram 消息行需 箭头+冒号；erDiagram 关系行�
   assert.deepEqual(er.map((i) => [i.rule, i.line]), [["MD014", 4]]);
 });
 
+test("MD009：表格单元格内不得出现 \\|（GitHub 可渲染但本地预览器会切坏表格）；allow 可抑制", () => {
+  const issues = checkMarkdown("| a | b |\n|---|---|\n| `x \\| y` | c |\n");
+  assert.deepEqual(issues.map((i) => [i.rule, i.line]), [["MD009", 3]]);
+  assert.deepEqual(checkMarkdown("| a |\n|---|\n| `x · y` |"), []);
+  assert.deepEqual(checkMarkdown("| a |\n|---|\n| `x \\| y` <!-- md-check:allow --> |"), []);
+});
+
 test("RULES 覆盖全部规则并给出修法", () => {
-  assert.deepEqual(Object.keys(RULES).sort(), ["MD001", "MD002", "MD003", "MD004", "MD005", "MD006", "MD007", "MD008", "MD011", "MD012", "MD013", "MD014"]);
+  assert.deepEqual(Object.keys(RULES).sort(), ["MD001", "MD002", "MD003", "MD004", "MD005", "MD006", "MD007", "MD008", "MD009", "MD011", "MD012", "MD013", "MD014"]);
   for (const r of Object.values(RULES)) assert.match(r, /修法/);
 });
 

@@ -1,7 +1,7 @@
 # ADR-0010：数据层采用 SQLAlchemy Core + Alembic：方言无关访问与版本化迁移，为 PostgreSQL / MySQL 预留路径
 
 ---
-id: 10
+id: 0010
 title: 数据层采用 SQLAlchemy Core + Alembic：方言无关访问与版本化迁移，为 PostgreSQL / MySQL 预留路径
 status: Accepted
 date: 2026-12-31
