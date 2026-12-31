@@ -9,15 +9,15 @@
 | 项 | 值 |
 |---|---|
 | 里程碑 | **M1 内核与流水线移植** |
-| 周期 | **R1 内核骨架 + FR-1**（未开始） |
-| 阶段 | S0/S1 explore |
-| 当前任务 | —（尚无 Coding Plan） |
+| 周期 | **R1 内核骨架 + FR-1** |
+| 阶段 | **S2 grill**（进行中） |
+| 当前任务 | —（Coding Plan 待 Spec Approve 后生成） |
 | 更新时间 | 2026-12-31 |
 
 ## 已完成（最近）
 
-- 2026-12-31 · 仓库初始化后的治理补齐（`5890112` → `e094a98`）：PRD 表格修复与 FR-10/FR-15 补充；新增 `docs/ARCHITECTURE.md`；AGENTS.md 规则 9–11（Grill / TDD）；ADR-0005、ADR-0009 **Accepted**（所有者在会话中同意）。
-- 2026-12-31 · 本文件与 `docs/PROCESS.md` 建立；M1 周期拆分写入 `docs/ROADMAP.md`。
+- 2026-12-31 · **R1 S0/S1 explore 完成**：`docs/requirements/R1.md`（目标 / 范围 / 验收）、`docs/research/R1.md`（v3 对照与处置、已决定约束、风险、待澄清 G1–G2）。
+- 2026-12-31 · 治理补齐（`5890112` → `8ada40f`）：PRD 修复；ARCHITECTURE / PROCESS / HANDOFF；AGENTS 规则 9–13；ADR-0005、0009 Accepted；M1 拆为 R1–R8。
 
 ## 测试状态
 
@@ -34,12 +34,12 @@
 
 ## 下一步
 
-1. **启动 R1 周期 S0/S1 explore**：读 PRD FR-1（§3）、ADR-0005、`docs/ARCHITECTURE.md` §5/§9，以及 v3 的 `backend/tests/test_m13_1.py` 与 `backend/app/{db,llm,profiles,projects,main,cli}.py`。
-2. **第一动作**：创建 `docs/requirements/R1.md`（标题 + 目标一段）与 `docs/research/R1.md`（v3 对照、约束、不确定点）。
-3. 把不确定点整理成 Grill（规则 10）向所有者确认后，进入 S3/S4。
+1. **R1 S2 grill**：待所有者答复 G1（`npm test` 是否串 pytest）→ 再问 G2（SQLite 文件名）；每题答复后用一句话记入 `docs/grill/R1.md`。
+2. 事实澄清后进入 **S3**：R1 无新增架构决策（分层 / 迁移 / 鉴权均已由 ADR-0005 / 0009 与 ARCHITECTURE 决定），预计无需新 ADR；直接 **S4 下一步决定**（所有者确认方向）→ 生成 `docs/spec/R1.md`。
+3. 第一动作（grill 结束后）：创建 `docs/grill/R1.md` 汇总已澄清事实，然后起草 Spec。
 
 ## 相关文件
 
 - 流程 `docs/PROCESS.md` · 计划 `docs/ROADMAP.md` · 架构 `docs/ARCHITECTURE.md` · 需求 `docs/PRD.md`
 - 任务交接文件（审计痕迹）：`docs/handoff/<rid>/<task-id>.md`，模板 `docs/handoff/_template.md`；R1 起每个 task 一份
-- 本周期产物：`docs/requirements/R1.md`、`docs/research/R1.md`、`docs/spec/R1.md`、`docs/coding-plan/R1.md`、`docs/reports/R1.md`（待生成）
+- 本周期产物：`docs/requirements/R1.md` ✓、`docs/research/R1.md` ✓、`docs/grill/R1.md`（进行中）、`docs/spec/R1.md`、`docs/coding-plan/R1.md`、`docs/reports/R1.md`（待生成）
