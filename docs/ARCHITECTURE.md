@@ -100,7 +100,7 @@ flowchart TB
   end
 
   subgraph Data["数据"]
-    DB[("SQLite WAL<br/>~/.kilnmark/studio.sqlite")]
+    DB[("SQLite WAL<br/>~/.kilnmark/kilnmark.sqlite")]
     SEC["secrets.json<br/>600 · 静态加密"]
   end
 
@@ -525,7 +525,7 @@ erDiagram
 
 | 路径 | 内容 | 写入者 |
 |---|---|---|
-| `~/.kilnmark/studio.sqlite`（`KILNMARK_DATA_DIR` 覆盖） | 全部结构化状态 | 内核 |
+| `~/.kilnmark/kilnmark.sqlite`（`KILNMARK_DATA_DIR` 覆盖；v3 旧名 `studio.sqlite`，M5 迁移时复制并改名） | 全部结构化状态 | 内核 |
 | `~/.kilnmark/secrets.json`（600） | LLM API Key（加密） | secrets 服务 |
 | `~/.code-agent-studio/` | 旧数据目录；首次启动复制 SQLite 与 `secrets.json` 到新目录，**不删除**（FR-15） | 迁移逻辑 |
 | `<project>/docs/requirements·research·grill·adr·spec·coding-plan·review·reports/` | 流水线产物（Markdown / JSON），人可读、可提交 | 服务层 + Agent（白名单内） |
