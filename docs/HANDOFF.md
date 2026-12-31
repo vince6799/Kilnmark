@@ -10,7 +10,7 @@
 |---|---|
 | 里程碑 | **M1 内核与流水线移植** |
 | 周期 | **R1 内核骨架 + FR-1** |
-| 阶段 | **S4 下一步决定**（ADR-0010 已 Accept，待所有者确认方向后生成 Spec） |
+| 阶段 | **S5 Spec review**（`docs/spec/R1.md` v1 已起草，待 clean-agent review） |
 | 当前任务 | —（Coding Plan 待 Spec Approve 后生成） |
 | 更新时间 | 2026-12-31 |
 
@@ -36,9 +36,9 @@
 
 ## 下一步
 
-1. **S4 下一步决定**（门禁）：所有者确认「按 ADR-0010 方向 + grill G1–G3 写 R1 Spec」→ 起草 `docs/spec/R1.md`（HLD：模块与接口；LLD：到文件 / 函数级，足以拆任务）。
+1. **S5 clean-agent review** `docs/spec/R1.md`（全新会话，只给 Spec + PRD FR-1 + ADR-0009/0010 + ARCHITECTURE §5/§9 + 评审标准；≤3 轮）→ `docs/review/R1-spec-r1.md`。
 2. Spec 完成后 → **S5 clean-agent review**（全新会话，≤3 轮）→ **S7 人工 Approve** → **S8 Coding Plan**（人工确认）→ TDD。
-3. 第一动作（门禁通过后）：起草 `docs/spec/R1.md`，覆盖 `package.json` 脚本、`backend/pyproject.toml` + `alembic.ini` + `alembic/`、`db/{connection,metadata,repositories}`、`api/{routers,dependencies}`、`services/{profiles,projects}`、`cli.py` R1 子集、`conftest.py` / `test_m13_1.py` 改动、守卫测试 `test_db_portability.py`。
+3. 第一动作：发起 S5 review 会话。Spec §6 列出了 4 个需重点审查的设计取舍（data_dir 签名、JSON 列 Text、Boolean 列、可编辑安装）。
 
 ## 相关文件
 
