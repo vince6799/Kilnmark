@@ -80,7 +80,7 @@
 | FR-2.1 | 工具循环 | OpenAI 兼容 `tools/tool_calls`；工具：`read_file` `write_file` `edit_file` `glob` `grep` `run_shell` `blocking_question`；`max_steps` 上限；可取消 | mock LLM 单测 |
 | FR-2.2 | LLM 客户端 | 流式聚合；408/409/429/5xx 重试；超时；错误脱敏 | 单测 |
 | FR-2.3 | 文件沙箱 | 仅 `files` 白名单内读写；路径穿越、绝对路径、符号链接逃逸一律拒绝并记 `sandbox.violation` | 单测 + 安全回归 |
-| FR-2.4 | Shell 沙箱 | shlex 分词后拒绝 `; && || \| > <` 与反引号/`$(`；命令前缀必须在 `allowed_commands`；环境变量仅白名单（不含 API Key/会话 token）；无 git 工具 | 单测 |
+| FR-2.4 | Shell 沙箱 | shlex 分词后拒绝 `; && \|\| \| > <` 与反引号/`$(`；命令前缀必须在 `allowed_commands`；环境变量仅白名单（不含 API Key/会话 token）；无 git 工具 | 单测 |
 | FR-2.5 | 阻塞问题 | Agent 可提 `blocking_question`；若同时给出 `inferred_answer + inferred_from` 则自动记录为 `resolved_decision`，否则任务进入 `blocked` 等待人工 | 单测 |
 | FR-2.6 | Git 调度 | 每 Task 独立分支 `task/<id>` + worktree `.worktrees/<id>`（写入 `.git/info/exclude`）；仅本地 commit；按仓库加锁防 `index.lock` 竞争 | 单测 + 并发测试 |
 | FR-2.7 | 任务调度 | 按 `depends_on` 依赖图调度；并行上限取设置（默认 3）；依赖失败/blocked 的任务 `skipped` | 并发 ≤3、顺序正确 |
@@ -104,7 +104,7 @@
 | S4 Spec | `POST /spec/generate` | 生成 PRD/HLD/LLD Markdown；`spec_version+1`；清 `stale` | `docs/spec/<rid>.md` |
 | S5 自动 Review | 全新 Sub-Agent 结构化评审 | findings severity ∈ blocker/major/minor；无 blocker → `human_spec_review`；有 blocker → `spec_fix_required`；第 3 轮仍 blocker → `auto_review_escalated`；非法输出 502 | `docs/review/spec-r<N>.json` |
 | S5 修复 | `POST /spec/fix` | 按 blocker findings 修订，版本递增，回到自动 Review | — |
-| S6 人工意见 | `POST /spec/human-review {comment}` | Agent 给出归类建议 `adr-impacting | spec-only` + 理由，等待人工确认 | `docs/review/human-spec-r<N>.md` |
+| S6 人工意见 | `POST /spec/human-review {comment}` | Agent 给出归类建议 `adr-impacting \| spec-only` + 理由，等待人工确认 | `docs/review/human-spec-r<N>.md` |
 | S6 归类确认 | 人工 confirm | `spec-only`：修订 Spec 重走自动 Review；`adr-impacting`：**全部 ADR 重开 Proposed（DB+文件）、清空审批时间、`stale=1`、下游 stale 事件**，须重新 Accept ADR 并重新生成 Spec | `adrs.reopened`、`downstream.stale` |
 | S7 Spec Approve | 人工 confirm；`stale` 时拒绝 | 锁定 `spec_version` 与 `spec_approved_at` | `spec.approved` |
 | S8 Coding Plan | `POST /build/plan` | Markdown 内唯一 YAML：`tasks[{id,title,prompt,depends_on,files,acceptance,test_command,allowed_commands}]`；校验字段、依赖存在、无环、`test_command` 在白名单前缀内 | `docs/coding-plan/<rid>.md` |
@@ -145,7 +145,7 @@
 | `plan` | `generate`、`start`、`show` |
 | `review` | `run`、`fix`、`list` |
 | `report` | `generate`、`show`、`accept --by --confirm [--waive-unresolved]` |
-| 其它 | `run --task`、`status [--project] [--requirement]`、`settings llm add|list|check`、`settings show|update`、`serve --host --port --token --data-dir` |
+| 其它 | `run --task`、`status [--project] [--requirement]`、`settings llm add\|list\|check`、`settings show\|update`、`serve --host --port --token --data-dir` |
 
 通用：`--json` 机读输出；人工动作强制 `--by` + `--confirm human-reviewed`；错误以 `[CODE] message` 输出到 stderr 并返回非零。
 
@@ -180,8 +180,10 @@
 ### 7.4 多平台与初始化
 
 - `ui-flow init --platforms web,macos,...` 全局安装到业务仓库（托管文件始终更新；`ui-flow.config.json`、`tokens.css`、`CODEOWNERS`、`packages/ui`、`CLAUDE.md` 为目标仓库拥有，缺失才创建）；跨 Agent 同步 `.claude/skills`、`.agents/skills`、`.cursor/rules`、`AGENTS.md`。
-- 平台：web（React + Tonic）、macos/windows/linux（D1 = Tauri）、android/ios（D2 = React Native）；D3 按平台拆 feature 分阶段解锁；D4 本地截图提交。新增平台进入待办，需用户确认 `platforms start` 才启用。
+- 平台：web（React + Tonic）、macos/windows/linux（D1 = Tauri）、android/ios（D2 = React Native）；D3 按平台拆 feature 分阶段解锁；D4 本地截图提交。新增平台进入待办，需用户确认 `platforms start` 才启用；`platforms remove` 移除已启用平台（至少保留一个）或取消待办任务。
 - `verify-platforms`（静态 + tsc 可选 + 工具链矩阵 + verifyCommand）、`capture-previews --run`（Playwright/CDP 截图）。
+- `worktree.sh <feature> [base=main]`：为功能创建独立 git worktree + 分支供多 Agent 并行；每个 worktree 只写 `specs/<feature>/**` 与 `features/<feature>/**`，`packages/ui/**` 与 `design/tokens.css` 只能走独立 PR（规范见 `specs/README.md` §5）。
+- `migrate-v2`（pack 协议 v1→v2 迁移：`platforms` / `ui/<platform>` / `view_locks`）原样保留并保留测试，仅用于旧业务仓库升级。
 
 ### 7.5 Server 门户（`ui-flow serve`）
 
@@ -221,13 +223,13 @@
 
 ### FR-10 权限与角色（RBAC）
 
-| 编号 | 需求 | 规则 |
-|------|------|------|
-| FR-10.1 | 权限码 | 项目管理：`project:create` `project:update` `project:run`（启动/暂停/恢复）`project:archive`；工作流审批：`gate:adr:accept` `gate:spec:approve` `gate:spec:classify` `gate:next-decision` `gate:report:accept` `gate:ui:decide`；AI 模型：`llm:profile:manage` `secret:manage`；其它：`user:manage` `role:manage` `settings:manage` `requirement:create` `task:run` `task:cancel` `event:read` |
-| FR-10.2 | 内置角色 | `admin`（全部）、`gatekeeper`（只读 + 全部 `gate:*`）、`developer`（建项目/需求、运行任务与构建、无审批权）、`viewer`（只读）、`model-manager`（LLM 与密钥）；内置角色不可删除 |
-| FR-10.3 | 分配方式 | 按角色或按用户分配，可限定全局或单个项目（`user_roles.scope_type/scope_id`） |
-| FR-10.4 | 执行点 | FastAPI 依赖 `require_perm(code, scope)` + 服务层二次校验；无权限 403 并返回所需权限码 |
-| FR-10.5 | 项目状态 | `active / paused / archived`；暂停的项目拒绝新任务运行与构建启动 |
+| 编号 | 需求 | 规则 | 验收 |
+|------|------|------|------|
+| FR-10.1 | 权限码 | 项目管理：`project:create` `project:update` `project:run`（启动/暂停/恢复）`project:archive`；工作流审批：`gate:adr:accept` `gate:spec:approve` `gate:spec:classify` `gate:next-decision` `gate:report:accept` `gate:ui:decide`；AI 模型：`llm:profile:manage` `secret:manage`；其它：`user:manage` `role:manage` `settings:manage` `requirement:create` `task:run` `task:cancel` `event:read` | 每个权限码至少一例 403 测试；响应含所需权限码 |
+| FR-10.2 | 内置角色 | `admin`（全部）、`gatekeeper`（只读 + 全部 `gate:*`）、`developer`（建项目/需求、运行任务与构建、无审批权）、`viewer`（只读）、`model-manager`（LLM 与密钥）；内置角色不可删除 | 五角色 × 权限码矩阵测试；删除/修改内置角色被拒 |
+| FR-10.3 | 分配方式 | 按角色或按用户分配，可限定全局或单个项目（`user_roles.scope_type/scope_id`） | 全局 / 单项目作用域测试；项目外无权限 403 |
+| FR-10.4 | 执行点 | FastAPI 依赖 `require_perm(code, scope)` + 服务层二次校验；无权限 403 并返回所需权限码 | §10 ⑩：无权限角色审批 403（HTTP 层与直接调用服务层均拦截） |
+| FR-10.5 | 项目状态 | `active / paused / archived`；暂停的项目拒绝新任务运行与构建启动 | `paused` 项目 `task run` / `build start` 被拒 |
 
 ### FR-11 统一工作台（Dashboard）
 
@@ -272,6 +274,7 @@
 |------|--------|----------|
 | 仓库 | `vince6799/Kilnmark` | 旧仓库 `ui-flow` 保留为归档并指向新仓库 |
 | CLI | `kilnmark`（主命令） | `code-agent` 作为过渡别名保留一个大版本；`ui-flow` 仅作为 pack 命令保留 |
+| 分发与安装 | npm 包名 `kilnmark`；安装源 `npm install -g github:vince6799/Kilnmark`；Claude Code 插件清单 `.claude-plugin/plugin.json` 名称 `kilnmark` | `bin` 保留 `kilnmark`（主命令）、`code-agent`（过渡别名）、`ui-flow`（pack 入口）、`ui-flow-gate` / `ui-flow-output-check`（pack 附属命令，业务仓库 CI 与 Skill 直接引用，零改动）；`github:vince6799/ui-flow` 停止发新版，旧仓库 README 指向新安装源 |
 | 数据目录 | `~/.kilnmark` | 首次启动检测 `~/.code-agent-studio` 自动迁移（复制 SQLite 与 `secrets.json`，不删除旧目录） |
 | pack 协议文件 | `ui-flow.config.json`、`.uiflow-toolkit`、`specs/<feature>/`、`skills/` | **不改**，业务仓库零改动 |
 | 版本 | 4.0.0 | CHANGELOG 提供「旧名 → 新名」对照与迁移指南 |
