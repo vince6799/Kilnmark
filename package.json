@@ -9,6 +9,7 @@
   "scripts": {
     "adr": "node scripts/adr.mjs",
     "adr:check": "node scripts/adr.mjs check",
-    "test": "node --test tests/*.test.mjs"
+    "docs:check": "node scripts/md-check.mjs",
+    "test": "npm run docs:check && node --test tests/*.test.mjs"
   }
 }

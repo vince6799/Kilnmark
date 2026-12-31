@@ -68,7 +68,7 @@ export async function listAdrs(root = REPO) {
 
 export function renderIndex(adrs) {
   const rows = adrs.map((a) => `| ${a.id || pad4(a.num)} | ${a.title || a.file} | ${a.status || "—"} | ${a.date || "—"} | ${a.deciders.join(", ") || "—"} | [${a.file}](${a.file}) |`);
-  return [INDEX_START, "| ADR | 标题 | 状态 | 日期 | 决策人 | 文件 |", "|-----|------|------|------|--------|------|", ...rows, INDEX_END].join("\n");
+  return [INDEX_START, "", "| ADR | 标题 | 状态 | 日期 | 决策人 | 文件 |", "|-----|------|------|------|--------|------|", ...rows, "", INDEX_END].join("\n");
 }
 
 export async function syncIndex(root = REPO) {

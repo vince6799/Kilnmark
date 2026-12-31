@@ -265,7 +265,7 @@ flowchart TB
 
 ### 5.3 目录结构（M1 起逐步建立）
 
-```
+```text
 Kilnmark/
 ├── backend/
 │   ├── pyproject.toml              # console_scripts: kilnmark, code-agent
@@ -596,7 +596,7 @@ flowchart LR
 
 ### 11.1 信息架构（FR-12）
 
-```
+```text
 登录（账号密码；root 首次强制改密）
 └── 主框架（顶栏：当前用户 / 角色 / 切换项目 / 通知）
     ├── 日常工作区

@@ -6,7 +6,7 @@ import os from "node:os";
 import { spawnSync } from "node:child_process";
 import { mkdtemp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { createAdr, listAdrs, syncIndex, validateAdrDir } from "../scripts/adr.mjs";
+import { createAdr, listAdrs, syncIndex, validateAdrDir, renderIndex } from "../scripts/adr.mjs";
 
 const REPO = fileURLToPath(new URL("../", import.meta.url));
 const dirs = [];
@@ -93,4 +93,15 @@ test("受保护路径变更必须附 ADR 或显式 --adr-not-needed", async () =
   assert.equal(r3.ok, true);
   const r4 = await validateAdrDir(d, { changedFiles: ["frontend/src/App.jsx"] });
   assert.equal(r4.ok, true);
+});
+
+test("索引渲染：标记注释与表格之间有空行（md-check MD004）", async () => {
+  const d = await fixture();
+  await createAdr(d, "index blank lines 索引空行");
+  await syncIndex(d);
+  const text = await readFile(path.join(d, "docs", "adr", "README.md"), "utf8");
+  const { checkMarkdown } = await import("../scripts/md-check.mjs");
+  assert.deepEqual(checkMarkdown(text).filter((i) => i.rule === "MD004"), [], text);
+  assert.match(text, /adr-index:start -->\n\n\| ADR/);
+  assert.match(text, /\|\n\n<!-- adr-index:end/);
 });

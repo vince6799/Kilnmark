@@ -16,7 +16,8 @@
 
 ## 已完成（最近）
 
-- 2026-12-31 · **ADR-0010 Accepted**（所有者在会话中同意）；已同步 ARCHITECTURE（§依据 / §1 / §3 / §5.1 / §5.3 / §9.1 / §9.2 / §13 / §14 / §15）、ROADMAP（M1 前置 ADR、R1 行、待拍板）、PRD §11（合部 ADR 状态 + 0010 行）、`docs/research/R1.md`、`docs/requirements/R1.md`。
+- 2026-12-31 · **治理：Markdown 格式守卫**（所有者要求，非 R1 周期任务，无 Coding Plan 任务号）：新增 `scripts/md-check.mjs`（12 条规则：表格列数、段落内管道符转义误用、围栏闭合、表格空行、标题层级、围栏语言、行内代码配对、相对链接、Mermaid ×4）+ `tests/md-check.test.mjs`（15 例）+ `adr.mjs` 索引渲染补空行（+1 例）；`npm run docs:check` 并串联进 `npm test`；修复仓库内 10 处真实格式问题；PROCESS §3.5 修正指引。Node 测试 4 → 20。
+- 2026-12-31 · **R1 S4 门禁通过**，`docs/spec/R1.md` v1 已起草（`f849c98`）。
 - 2026-12-31 · **R1 S3**：所有者在 S4 门禁前要求数据层为 PostgreSQL / MySQL 预留余地（grill G3 → 方案 B）；新建 **ADR-0010**「SQLAlchemy Core + Alembic」并取代 ADR-0005。
 - 2026-12-31 · **R1 S2 grill 完成**（`docs/grill/R1.md`）：G1 `npm test` 串联 Node + pytest；G2 SQLite 文件名 `kilnmark.sqlite`。
 - 2026-12-31 · 治理补齐（`5890112` → `8ada40f`）：PRD 修复；ARCHITECTURE / PROCESS / HANDOFF；AGENTS 规则 9–13；ADR-0005、0009 Accepted；M1 拆为 R1–R8。
@@ -26,7 +27,7 @@
 | 层 | 数量 | 基线要求 |
 |---|---|---|
 | pytest | 0 | M1 结束 ≥ 35（按 R1–R8 逐步累加：6 / +9 / +3 / +3 / +5 / +3 / +3 / +3） |
-| `node --test` | 4 | R8 pack 移植后 ≥ 117 |
+| `node --test` | 20 | R8 pack 移植后 ≥ 117 + 20（md-check 15 + adr 5 为治理测试，不计入 pack 基线） |
 | E2E | 0 | R8 平台 E2E 通过 |
 
 ## 待决策 / 阻塞

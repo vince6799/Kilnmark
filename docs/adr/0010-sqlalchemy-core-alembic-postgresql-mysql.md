@@ -71,7 +71,7 @@ ADR-0005 决定继续使用 SQLite，自研版本化迁移，并把数据访问�
 
 - `backend/pyproject.toml` 的运行时依赖包含 `sqlalchemy>=2,<3` 与 `alembic>=1,<2`；**不包含** `psycopg*` / `pymysql`（直到对应接入周期）。
 - 代码库中不存在 `declarative_base`、`sessionmaker`、`scoped_session`、`relationship(`（ORM 未被引入）。
-- 守卫测试 `backend/tests/test_db_portability.py`：扫描 `backend/app/db/repositories/**/*.py` 与 `backend/app/services/**/*.py`，断言不匹配 `PRAGMA|sqlite_master|AUTOINCREMENT|datetime\('now'\)|\|\||json_extract|json_each`；`PRAGMA` 仅允许出现在 `backend/app/db/connection.py`。
+- 守卫测试 `backend/tests/test_db_portability.py`：扫描 `backend/app/db/repositories/**/*.py` 与 `backend/app/services/**/*.py`，断言不匹配 `PRAGMA|sqlite_master|AUTOINCREMENT|datetime\('now'\)|\|\||json_extract|json_each`；`PRAGMA` 仅允许出现在 `backend/app/db/connection.py`。 <!-- md-check:allow -->
 - `backend/alembic/versions/` 下存在迁移脚本，且全部通过 `op.*` + 通用类型建表（无原生 SQL 建表）。
 - 在空库上 `alembic upgrade head` 幂等（连续执行两次无异常、`alembic_version` 只有一行）；v3 `test_m13_1.py` 的 schema 测试改为断言 Alembic 建出的表集合。
 - 同一套 pytest 在 SQLite 上全部通过。接入 PostgreSQL / MySQL 时在本节追加：驱动版本、迁移命令输出、pytest 结果。
