@@ -1,0 +1,14 @@
+{
+  "name": "kilnmark",
+  "version": "4.0.0-dev",
+  "description": "Kilnmark — 内部 AI Agent 研发协作平台：可控、可审计的多 Agent 研发流水线（需求 → 调研 → Grill → ADR → Spec → TDD → Code Review → 报告 → 人工验收）。",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "adr": "node scripts/adr.mjs",
+    "adr:check": "node scripts/adr.mjs check",
+    "test": "node --test tests/*.test.mjs"
+  }
+}
