@@ -99,7 +99,7 @@ clean-agent Code Review ⇄ 修复且保持测试全绿，≤3 轮 (S9)
 | Spec review | `docs/spec/<rid>.md` | Spec、PRD 相关 FR、已 Accept 的 ADR、`docs/ARCHITECTURE.md` | 是否覆盖全部 FR；有无自相矛盾或与 ADR 冲突；LLD 是否可实现、可测；安全/边界要求是否落实 |
 | Code review | 任务的 diff | diff、Spec、Coding Plan 中该任务条目、red/green 测试输出 | 是否符合 Spec；测试是否真覆盖 acceptance；有无越出 `files` 白名单；有无引入未批准的依赖；错误处理与脱敏 |
 
-**输出**：`docs/review/<rid>-{adr\|spec\|code}-r<N>.md`，固定为 findings 表（`severity / location / finding / suggestion`）+ 一句总结（clean / has blocker）。工具建成后改为 PRD §4 的 JSON 格式。
+**输出**：`docs/review/<rid>-{adr|spec|code}-r<N>.md`，固定为 findings 表（`severity / location / finding / suggestion`）+ 一句总结（clean / has blocker）。工具建成后改为 PRD §4 的 JSON 格式。
 
 **循环**：有 blocker → 修订 → 新会话复审；**≤3 轮**；第 3 轮仍有 blocker → 停止，升级人工（进入待决策，写入 HANDOFF）。
 

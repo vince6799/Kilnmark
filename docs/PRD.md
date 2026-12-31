@@ -104,7 +104,7 @@
 | S4 Spec | `POST /spec/generate` | 生成 PRD/HLD/LLD Markdown；`spec_version+1`；清 `stale` | `docs/spec/<rid>.md` |
 | S5 自动 Review | 全新 Sub-Agent 结构化评审 | findings severity ∈ blocker/major/minor；无 blocker → `human_spec_review`；有 blocker → `spec_fix_required`；第 3 轮仍 blocker → `auto_review_escalated`；非法输出 502 | `docs/review/spec-r<N>.json` |
 | S5 修复 | `POST /spec/fix` | 按 blocker findings 修订，版本递增，回到自动 Review | — |
-| S6 人工意见 | `POST /spec/human-review {comment}` | Agent 给出归类建议 `adr-impacting \| spec-only` + 理由，等待人工确认 | `docs/review/human-spec-r<N>.md` |
+| S6 人工意见 | `POST /spec/human-review {comment}` | Agent 给出归类建议 `adr-impacting` 或 `spec-only` + 理由，等待人工确认 | `docs/review/human-spec-r<N>.md` |
 | S6 归类确认 | 人工 confirm | `spec-only`：修订 Spec 重走自动 Review；`adr-impacting`：**全部 ADR 重开 Proposed（DB+文件）、清空审批时间、`stale=1`、下游 stale 事件**，须重新 Accept ADR 并重新生成 Spec | `adrs.reopened`、`downstream.stale` |
 | S7 Spec Approve | 人工 confirm；`stale` 时拒绝 | 锁定 `spec_version` 与 `spec_approved_at` | `spec.approved` |
 | S8 Coding Plan | `POST /build/plan` | Markdown 内唯一 YAML：`tasks[{id,title,prompt,depends_on,files,acceptance,test_command,allowed_commands}]`；校验字段、依赖存在、无环、`test_command` 在白名单前缀内 | `docs/coding-plan/<rid>.md` |
@@ -145,7 +145,7 @@
 | `plan` | `generate`、`start`、`show` |
 | `review` | `run`、`fix`、`list` |
 | `report` | `generate`、`show`、`accept --by --confirm [--waive-unresolved]` |
-| 其它 | `run --task`、`status [--project] [--requirement]`、`settings llm add\|list\|check`、`settings show\|update`、`serve --host --port --token --data-dir` |
+| 其它 | `run --task`、`status [--project] [--requirement]`、`settings llm add · list · check`、`settings show · update`、`serve --host --port --token --data-dir` |
 
 通用：`--json` 机读输出；人工动作强制 `--by` + `--confirm human-reviewed`；错误以 `[CODE] message` 输出到 stderr 并返回非零。
 
