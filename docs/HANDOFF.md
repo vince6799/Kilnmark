@@ -35,7 +35,8 @@
 
 ## 待决策 / 阻塞
 
-- **R1 Spec r3 升级人工**（PROCESS §4.7：第 3 轮仍有 blocker）：等待所有者选择 —— A 按 r3 findings 出 v4 并做 r4（需同意突破 3 轮上限）/ B 接受 v3 并把 r3 的 3 条列为 Coding Plan 必处理的已知偏差 / C 暂停人工审阅。
+- **R1 Spec r3 升级人工 —— 待所有者选择**（PROCESS §4.7：第 3 轮仍有 blocker）：A 按 r3 的 9 条出 Spec v4 并做 r4 复审（需同意突破「≤3 轮」上限）/ B 接受 v3 作为 Approve 基线，把 r3 的 1 blocker + 2 major 写入 Spec §6 作为 Coding Plan 必处理的已知偏差，不再复审 / C 暂停，所有者先人工阅读三份评审与 Spec v3。
+- **额度约束（所有者 2026-12-31 告知）**：Agent 计划额度总量 10000，已用 8570，剩余约 1430。**在所有者做出上述选择之前，不要发起任何新的评审会话（`pi -p`）或其他大额操作**；下次会话开始时先读本文件，向所有者提出这一题（Grill 格式，选项 A/B/C），得到答复后再继续。
 - r3 findings 摘要：① blocker：v3 测试导入 `app.profiles` / `app.projects`，与 Spec 的 `services/` 路径不符（需授权改 2 行导入 + 1 行 `text` 导入）；② major：守卫 ① 含 `PRAGMA` 但范围含 `connection.py`（自相矛盾）；③ major：`profile` 响应形状未定义（`has_key` 等）。
 - 评审会话副作用：r3 会话期间 `docs/adr/0005` 被回退到初始版本（未提交），已 `git checkout HEAD --` 恢复；后续评审提示词需明确禁止 `git checkout / restore / stash`。
 - 网络：GitHub 443 超时，`66e6ae3` 之后提交待推送。
@@ -44,9 +45,9 @@
 
 ## 下一步
 
-1. **S5 r3 复审**：全新 `pi -p --no-session` 会话审 `docs/spec/R1.md` spec_version 3，输入同 r2（加 `docs/review/R1-spec-r2.md`），产出 `docs/review/R1-spec-r3.md`；clean → S7 人工 Approve；仍有 blocker → 停止，升级人工裁决。
-2. Spec 完成后 → **S5 clean-agent review**（全新会话，≤3 轮）→ **S7 人工 Approve** → **S8 Coding Plan**（人工确认）→ TDD。
-3. 第一动作：发起 r2 复审会话（提示词模板同 r1，改被审版本与输出文件名）。
+1. **下次会话第一动作**：向所有者提出「r3 升级裁决」一题（A / B / C，见上「待决策」），**不要**在此之前发起评审或写 Spec。
+2. 若选 A：按 `docs/review/R1-spec-r3.md` 的 9 条修订为 Spec v4（§7 追加 r3 记录）→ 全新会话 r4 复审 → clean 后进入 S7。若选 B：在 Spec §6 追加「已知偏差」三条 → 直接进入 S7。若选 C：等待所有者指示。
+3. **S7 人工 Approve**（所有者在对话中确认）→ **S8 Coding Plan**（人工确认粒度与 `files` 白名单）→ TDD。
 
 ## 相关文件
 
