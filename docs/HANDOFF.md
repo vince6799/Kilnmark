@@ -38,7 +38,8 @@
 - **R1 Spec r3 升级人工**（PROCESS §4.7：第 3 轮仍有 blocker）：等待所有者选择 —— A 按 r3 findings 出 v4 并做 r4（需同意突破 3 轮上限）/ B 接受 v3 并把 r3 的 3 条列为 Coding Plan 必处理的已知偏差 / C 暂停人工审阅。
 - r3 findings 摘要：① blocker：v3 测试导入 `app.profiles` / `app.projects`，与 Spec 的 `services/` 路径不符（需授权改 2 行导入 + 1 行 `text` 导入）；② major：守卫 ① 含 `PRAGMA` 但范围含 `connection.py`（自相矛盾）；③ major：`profile` 响应形状未定义（`has_key` 等）。
 - 评审会话副作用：r3 会话期间 `docs/adr/0005` 被回退到初始版本（未提交），已 `git checkout HEAD --` 恢复；后续评审提示词需明确禁止 `git checkout / restore / stash`。
-- 网络：GitHub 443 超时，`66e6ae3` 之后提交待推送。R1 方向已全部落定（ADR-0009、0010 Accepted；grill G1–G3 已澄清）。
+- 网络：GitHub 443 超时，`66e6ae3` 之后提交待推送。
+- 已决定（2026-12-31）：ADR 文件的 YAML frontmatter 位置**保持现状**（在 `# 标题` 之后），不改成表格也不上移；本地预览器把它合并成一行属渲染器限制，GitHub 渲染正常。后续不要再提此问题。R1 方向已全部落定（ADR-0009、0010 Accepted；grill G1–G3 已澄清）。
 - 提醒：M2 开工前需人工 Accept ADR-0003、0004、0006（不阻塞 M1）；M4 前需验证 SQLAlchemy 的 PyInstaller 冻结（ARCHITECTURE §15 第 1a 项）。
 
 ## 下一步
