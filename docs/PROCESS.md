@@ -54,7 +54,7 @@ Coding Plan：任务依赖图 + files / test_command / allowed_commands 白名�
 人工确认 Coding Plan（粒度 / 顺序 / 并行结构）     ◄── 轻量确认（本流程新增）
   │
   ▼
-TDD：逐任务 RED commit ──► GREEN commit ──► 更新 HANDOFF (S8)
+TDD：逐任务 RED commit ──► GREEN commit ──► 更新 HANDOFF + 写任务交接文件 (S8)
   │
   ▼
 clean-agent Code Review ⇄ 修复且保持测试全绿，≤3 轮 (S9)
@@ -162,15 +162,18 @@ Kilnmark 的基础选型已完成（NFR-1 + ADR-0005/0006/0007），M1 不再选
 
 ## 6. 交接文档（HANDOFF）
 
-**目的**：任何会话退出后，下一个会话读一个文件就能从正确的位置继续，不靠记忆。
+**目的**：任何会话退出后，下一个会话读一个文件就能从正确的位置继续，不靠记忆；同时每个任务留下写后不改的审计痕迹。
 
-| 规则 | 内容 |
-|---|---|
-| 文件 | `docs/HANDOFF.md`，**单一滚动文件**，始终反映"现在在哪、下一步做什么" |
-| 更新时机 | **每个 task 结束**（green 提交后）、每个阶段切换时、以及任何**中断 / 阻塞 / 待决策**出现时；与该 task 的提交一起入库 |
-| 读取时机 | 每次会话开始**先读** `docs/HANDOFF.md`，从「下一步」第一动作开始，不凭记忆续做 |
-| 粒度 | 任务级轨迹（哪个任务、哪个 commit、测试输出）由 Coding Plan 的任务状态与 git 历史承担；HANDOFF 只写**恢复点**，不重复流水账 |
-| 模板 | 见 `docs/HANDOFF.md` 的固定章节：当前位置 / 已完成（最近）/ 测试状态 / 待决策与阻塞 / 下一步（含第一动作）/ 相关文件 |
+两份文件，分工不同：
+
+| 文件 | 性质 | 写什么 | 何时写 | 何时读 |
+|---|---|---|---|---|
+| `docs/HANDOFF.md` | **滚动恢复点**（随时覆盖） | 现在在哪、下一步第一动作、待决策、测试状态；链接到最近一份任务交接文件 | 每个 task 结束、阶段切换、中断 / 阻塞 / 待决策出现时 | 每次会话开始先读 |
+| `docs/handoff/<rid>/<task-id>.md` | **任务审计痕迹**（写后不改，仅「评审结论」可在 S9 后补记） | 任务 id / 标题 / 时间 / 分支与 worktree / RED 与 GREEN 提交哈希 / `test_command` 与输出摘要 / 实际变更文件（须 ⊆ `files` 白名单）/ 与 Spec 或 Plan 的偏离 / 解锁的下游任务 / Code Review 结论 | 该 task GREEN 提交后，与提交一起入库 | 审计时；接手下游任务前读上游的「偏离」 |
+
+**任务交接文件模板**：`docs/handoff/_template.md`；文件名 = Coding Plan 中的任务 id（如 `docs/handoff/R1/T01.md`）。
+
+**两文件的分工**：滚动文件只写恢复点，不重复流水账；任务级事实（哈希、输出、偏离）全部进任务交接文件，不进滚动文件。
 
 ---
 
@@ -188,4 +191,4 @@ M1 范围大（FR-1～FR-8、FR-15 别名、CLI、Web、pack），按 v3 已验�
 | 需求 / 调研 / grill / Spec / review / plan / report | Agent 手工执行，产物按 PRD §4 路径落盘（`docs/requirements·research·grill·spec·review·coding-plan·reports/`） | R3（S0–S3）、R4（S4–S7）、R5（S8–S10）逐步接管 |
 | TDD 证据 | 回复中展示 red/green 输出；commit message 记录 | `task_runs.red_tests / green_tests` 机读证据 |
 | 人工门禁 | 对话中明确同意 → Agent 代为执行 | 平台 UI / CLI 门禁（校验会话用户） |
-| HANDOFF | `docs/HANDOFF.md` 手工维护 | 平台事件流 + 工作台「我的待办」接管恢复点；文件保留为人类可读摘要 |
+| HANDOFF | `docs/HANDOFF.md`（滚动恢复点）+ `docs/handoff/<rid>/<task-id>.md`（任务审计痕迹）手工维护 | 平台事件流 + 工作台「我的待办」接管恢复点；任务交接文件由 `task_runs` 机读证据自动生成 |

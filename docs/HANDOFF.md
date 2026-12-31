@@ -41,4 +41,5 @@
 ## 相关文件
 
 - 流程 `docs/PROCESS.md` · 计划 `docs/ROADMAP.md` · 架构 `docs/ARCHITECTURE.md` · 需求 `docs/PRD.md`
+- 任务交接文件（审计痕迹）：`docs/handoff/<rid>/<task-id>.md`，模板 `docs/handoff/_template.md`；R1 起每个 task 一份
 - 本周期产物：`docs/requirements/R1.md`、`docs/research/R1.md`、`docs/spec/R1.md`、`docs/coding-plan/R1.md`、`docs/reports/R1.md`（待生成）

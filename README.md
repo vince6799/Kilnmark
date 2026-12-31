@@ -23,7 +23,7 @@
 - 架构决策先写 ADR（`npm run adr -- new "..."`），Agent 只能起草 **Proposed**；**Accept 的决定只能由人工做出**（在对话中明确同意某条 ADR），Agent 可代为执行 `node scripts/adr.mjs accept NNNN --by "<姓名>"`。
 - `npm run adr:check && npm test` 必须通过；受保护路径变更必须附带 ADR 或 `--adr-not-needed`。
 - 不确定的事不瞎猜：按 Grill 格式向人工提问（≥ 2 个方案 + 优缺点 + 推荐），确认后再做；实现遵循 TDD（先写失败测试，再写实现）。
-- 开发按 `docs/PROCESS.md` 走完整周期，Coding Plan 须人工确认后再 TDD；每个 task 结束更新 `docs/HANDOFF.md`，会话开始先读它。
+- 开发按 `docs/PROCESS.md` 走完整周期，Coding Plan 须人工确认后再 TDD；每个 task 结束更新 `docs/HANDOFF.md`（恢复点）并写一份 `docs/handoff/<rid>/<task>.md`（审计痕迹），会话开始先读 HANDOFF。
 
 ## 快速开始（仓库脚手架阶段）
 
