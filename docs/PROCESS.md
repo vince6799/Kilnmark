@@ -126,7 +126,7 @@ clean-agent Code Review ⇄ 修复且保持测试全绿，≤3 轮 (S9)
 | 阶段 | 目的 | 输入 | 动作 | 产物 | 门禁 / 出口 |
 |---|---|---|---|---|---|
 | **4.1 S0/S1 explore** | 弄清问题与约束 | PRD 相关 FR / NFR、`docs/ARCHITECTURE.md`、v3 对应实现与测试 | 读代码与文档；必要时做**限时 spike**验证不确定的候选（结果记入 research） | `docs/requirements/<rid>.md`（标题 + 一段目标）、`docs/research/<rid>.md`（发现、约束、风险、v3 对照） | 无；不确定的点进入 grill |
-| **4.2 S2 grill** | 澄清**需求**（不选方案） | research 中的不确定点 | 按 AGENTS.md 规则 10 提问：每题 ≥2 选项、优缺点、推荐；≤5 题/轮、≤5 轮；7 维度：goal / users / scope / acceptance / constraints / edge_cases / non_functional | `docs/grill/<rid>.md`（问答记录 + 已确认的需求陈述） | 所有问题有人工答复 |
+| **4.2 S2 grill** | 澄清**需求**（不选方案） | research 中的不确定点 | 按 AGENTS.md 规则 10 提问：**每次只问一题**（多题分多轮，答复后再问下一题）、每题 ≥2 选项、优缺点、推荐；只问真正阻塞下一步的问题，按阻塞程度排序；参考 7 维度检查是否有遗漏：goal / users / scope / acceptance / constraints / edge_cases / non_functional | `docs/grill/<rid>.md`（问答记录 + 已确认的需求陈述） | 所有问题有人工答复 |
 | **4.3 S3 ADR** | 记录**方案选择** | grill 确认后的需求、约束 | 若本周期涉及架构性变更（AGENTS.md 规则 1 列举的八类）：`node scripts/adr.mjs new "..."` 起草 Proposed；候选 ≥2、被拒给理由；五段齐全 | `docs/adr/NNNN-*.md` | `npm run adr:check` 通过 → clean-agent ADR review（§3.1）→ findings 清零 |
 | **4.4 S3 人工 Accept** | 人工做决定 | ADR + review 结论 | 所有者在对话中明确同意 → Agent 代为执行 `accept`（规则 2） | ADR status → Accepted | **门禁** |
 | **4.5 S4 下一步决定** | 人工对技术方向放行 | 已 Accept 的 ADR | 所有者确认"按此方向写 Spec" | `docs/decisions/<rid>.md` 追加 `next_decision` 记录 | **门禁** |
