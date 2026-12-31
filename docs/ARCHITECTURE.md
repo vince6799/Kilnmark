@@ -4,7 +4,7 @@
 |------|------|
 | 文档 | Kilnmark 高层架构设计（High-Level Design） |
 | 版本 | 1.0-draft（2026-12-31），对应 `docs/PRD.md` 4.0-draft |
-| 依据 | `docs/PRD.md`（FR-1～FR-16、NFR-1～NFR-6）、`docs/adr/0001`～`0009` |
+| 依据 | `docs/PRD.md`（FR-1～FR-16、NFR-1～NFR-6）、`docs/adr/0001`～`0010` |
 | 状态 | **综合文档，不引入新决策**：每一处设计都回溯到 PRD 编号或 ADR；标注 `[ADR-xxxx Proposed]` 的部分在该 ADR 被 Accept 前可能调整；PRD 与 ADR 均未覆盖的事项集中列在 §15，需先走 ADR 流程 |
 | 关系 | PRD 回答「做什么」，ADR 回答「为什么这样选」，本文回答「系统如何组成、边界在哪、各部分如何协作」；里程碑落地顺序见 `docs/ROADMAP.md` |
 
@@ -22,7 +22,7 @@
 | 人工不可绕过 | 审批人身份只能来自会话，服务层与 HTTP 层双重校验；API Token 默认无 `gate:*`；Agent 环境不含任何凭证 | FR-9.6、FR-10.4、ADR-0003、NFR-2 |
 | 边界清晰 | Sub-Agent 只能经沙箱工具访问白名单文件与命令；git 操作只由调度器执行；pack 审批经平台代理 | FR-2.3、FR-2.4、FR-2.6、FR-12 |
 | 可审计 | 所有状态变化、Agent 调用、审批写入 `events` 并带 `actor_user_id`；开发报告汇总全链路证据 | NFR-4、FR-16 |
-| 内网/单机可部署 | 无外部服务依赖（无 Redis、无独立 DB）；一个 Python 进程 + 一份 SQLite 即可运行 | NFR-1、ADR-0005、ADR-0006 |
+| 内网/单机可部署 | 无外部服务依赖（无 Redis、无独立 DB）；一个 Python 进程 + 一份 SQLite 即可运行 | NFR-1、ADR-0010、ADR-0006 |
 
 ### 1.2 硬约束
 
@@ -33,7 +33,7 @@
 
 ### 1.3 非目标（PRD §1.4）
 
-公网 SaaS、多节点横向扩展、SSO/OAuth 企业登录、通用聊天式编码助手。架构上**不**为这些预留实现，只在数据访问层（ADR-0005）与认证模块（ADR-0003 预留扩展点）保持可替换。
+公网 SaaS、多节点横向扩展、SSO/OAuth 企业登录、通用聊天式编码助手。架构上**不**为这些预留实现，只在数据访问层（ADR-0010）与认证模块（ADR-0003 预留扩展点）保持可替换。
 
 ---
 
@@ -145,7 +145,7 @@ flowchart TB
 | 桌面客户端 | 复用同一份 `frontend/dist`；runtime 适配层选择 API 地址与会话存储；托盘与通知 | Tauri v2 | FR-14、ADR-0007 |
 | 平台内核 | 全部业务逻辑：认证、RBAC、项目/设置、Agent 运行时、full-dev 流水线、后台作业、事件、pack 代理、静态托管 | Python 3.12 + FastAPI | FR-1～FR-13、FR-16 |
 | 后台作业 worker | 执行 `build/start`、`code-review`、`code-review/fix`、`tasks/:id/run` 等长任务 | 进程内线程池，大小 = `max_concurrency` | FR-13、ADR-0006 |
-| SQLite | 全部结构化状态；WAL；版本化迁移 | sqlite3 标准库 | ADR-0005、FR-16 |
+| SQLite（R1 默认引擎；PostgreSQL / MySQL 由 SQLAlchemy 原生支持，按需接入） | 全部结构化状态；WAL；Alembic 版本化迁移 | SQLAlchemy Core + Alembic | ADR-0010、FR-16 |
 | `secrets.json` | LLM API Key 集中存储；只写不读；静态加密 | 标准库 + 可选 `cryptography` | FR-1.4、ADR-0008 |
 | `ui-flow pack` 运行时 | 6 个 Skill、门禁状态机、组件隔离底座、CI 护栏、`ui-flow serve` 门户；**独立 Node 进程，运行在业务仓库内** | Node ≥ 20，零运行时依赖 | §7、ADR-0009 |
 | PyInstaller sidecar | 桌面本机模式下随包携带的后端；随机端口、token 经环境变量注入 | PyInstaller | FR-14.2、ADR-0007 |
@@ -221,7 +221,7 @@ flowchart TB
   end
   subgraph L4["仓储层 backend/app/db/"]
     D1["repositories/<br/>按聚合分文件"]
-    D2["migrations/<br/>schema_migrations 版本化"]
+    D2["alembic/versions/<br/>Alembic 版本化迁移"]
   end
   subgraph X["横切"]
     X1["events（审计事件流）"]
@@ -244,7 +244,7 @@ flowchart TB
 1. 接入层只做协议转换、鉴权依赖注入与错误映射，**不含业务规则**。
 2. 服务层是业务规则的唯一入口；所有人工门禁在服务层**再次**校验（即便调用方绕过了 HTTP 层）——这是 FR-10.4「双重校验」与 NFR-2 的落地方式。
 3. Agent 运行时被服务层与 worker 调用；Agent 本身只能通过沙箱工具触碰文件系统与 shell，**不持有** DB 连接之外的任何凭证。
-4. 仓储层是唯一写 SQL 的地方（ADR-0005），按聚合分文件（`users.py`、`projects.py`、`requirements.py`、`tasks.py`、`jobs.py`、`events.py` …），为日后替换 Postgres 留出边界。
+4. 仓储层是唯一写查询的地方（ADR-0010），按聚合分文件（`users.py`、`projects.py`、`requirements.py`、`tasks.py`、`jobs.py`、`events.py` …），只用 SQLAlchemy 表达式，为日后接入 PostgreSQL / MySQL 留出边界。
 5. `events` 是横切能力：服务层与运行时在每次状态变化时追加事件，SSE 从 `events` 表尾随读取。
 
 ### 5.2 模块清单
@@ -269,17 +269,19 @@ flowchart TB
 Kilnmark/
 ├── backend/
 │   ├── pyproject.toml              # console_scripts: kilnmark, code-agent
+│   ├── alembic.ini                # Alembic 配置（ADR-0010）
+│   ├── alembic/                   # env.py + versions/ 迁移脚本（只用 op.* + 通用类型）
 │   └── app/
-│       ├── main.py                 # FastAPI 工厂、生命周期（迁移、root 引导、恢复 interrupted）
+│       ├── main.py                 # FastAPI 工厂、生命周期（alembic upgrade head、root 引导、恢复 interrupted）
 │       ├── api/                    # 接入层
 │       │   ├── routers/
 │       │   └── dependencies.py     # current_user / require_perm / csrf / origin / client_type
 │       ├── services/               # 服务层（人工门禁二次校验在此）
 │       ├── agent/                  # llm.py · sandbox.py · gitops.py · loop.py · scheduler.py
 │       ├── db/
-│       │   ├── connection.py       # WAL、busy_timeout、schema_migrations
-│       │   ├── migrations/         # V0001_init.py …（有序、幂等）
-│       │   └── repositories/
+│       │   ├── connection.py       # engine / URL、SQLite WAL + busy_timeout（唯一允许 PRAGMA 之处）
+│       │   ├── metadata.py         # Table 元数据（与 Alembic 迁移保持一致）
+│       │   └── repositories/       # 按聚合分文件，只用 SQLAlchemy 表达式
 │       ├── events.py
 │       ├── errors.py
 │       └── cli.py                  # kilnmark（argparse；code-agent 为别名入口）
@@ -291,7 +293,7 @@ Kilnmark/
 └── docs/                           # PRD · ARCHITECTURE · ROADMAP · adr/
 ```
 
-> 与 v3 `backend/app/*.py` 平铺结构的差别：v3 的 `agent.py / sandbox.py / gitops.py / tasks.py` 收进 `agent/`，`full_dev.py / build.py` 收进 `services/`，`db.py` 拆成 `db/connection + migrations + repositories`。这是 ADR-0005「数据访问集中」与 ADR-0009「在新架构约束下重构」的直接要求，不是新决策。
+> 与 v3 `backend/app/*.py` 平铺结构的差别：v3 的 `agent.py / sandbox.py / gitops.py / tasks.py` 收进 `agent/`，`full_dev.py / build.py` 收进 `services/`，`db.py` 拆成 `db/connection + migrations + repositories`。这是 ADR-0010「数据访问集中 + SQLAlchemy Core」与 ADR-0009「在新架构约束下重构」的直接要求，不是新决策。
 
 ---
 
@@ -511,15 +513,16 @@ erDiagram
 | 任务与运行 | `tasks` `task_runs` | `tasks.files / allowed_commands / depends_on / tdd`、`task_runs.red_tests / green_tests / commit_sha` | FR-2、§4 S8 |
 | 后台作业（v4 启用） | `jobs` | `action / status / owner_user_id / result` | FR-13、ADR-0006 |
 | 审计 | `events` | `project_id / requirement_id / kind / payload / actor_user_id` | NFR-4、FR-16 |
-| 迁移 | `schema_migrations` | `version / name / applied_at` | ADR-0005 |
+| 迁移 | `alembic_version` | `version_num`（Alembic 管理） | ADR-0010 |
 
 **历史行标记**：v3 迁移导入的数据 `actor_user_id = NULL` 并在 UI 显示 `legacy`（FR-16）。
 
-### 9.2 版本化迁移（`[ADR-0005 Proposed]`）
+### 9.2 版本化迁移（ADR-0010）
 
-- 每个迁移一个文件 `migrations/V<NNNN>_<name>.py`，导出 `up(conn)`；启动时读 `schema_migrations` 最大版本，按序应用未执行的迁移，每个迁移一个事务，幂等。
-- 不再有「无版本加列列表」；改表、建表、数据回填都有顺序与历史。
-- 仓储层封装 SQL；服务层不出现 SQL 字面量。
+- 使用 **Alembic**：迁移脚本位于 `backend/alembic/versions/`，用 `op.create_table` 等 Alembic 操作与 SQLAlchemy 通用类型（`Integer / Text / Boolean / DateTime`）建表，**不手写方言 DDL**；版本记录在 `alembic_version` 表。
+- 启动或测试夹具中执行 `alembic upgrade head`，幂等（重复执行无变化）；`downgrade` 支持回滚。
+- 同一组迁移脚本可在 SQLite / PostgreSQL / MySQL 上重放；接入新数据库 = 装驱动 + 配置 URL + `upgrade head` + 跑同一套 pytest。
+- 仓储层只写 SQLAlchemy 表达式（不用 ORM）；服务层不出现 SQL 或 SQLAlchemy 表达式；可移植性守卫测试禁止方言专有构造出现在仓储与服务源码（`PRAGMA` 只允许在 `db/connection.py`）。
 
 ### 9.3 文件系统布局
 
@@ -685,8 +688,8 @@ flowchart LR
 
 | 层 | 技术 | 运行时依赖 | 来源 |
 |---|---|---|---|
-| 内核 | Python 3.12、FastAPI、uvicorn、sqlite3（标准库）、`hashlib.scrypt`（标准库）、`pyyaml`（Coding Plan 解析） | fastapi、uvicorn、pyyaml；`cryptography` 仅当 ADR-0008 选定 AES-GCM 时引入 | NFR-1、ADR-0003、ADR-0008 |
-| 仓储/迁移 | 标准库 `sqlite3` + 自研版本化迁移 | 无 | ADR-0005 |
+| 内核 | Python 3.12、FastAPI、uvicorn、SQLAlchemy Core（经 sqlite3 驱动访问 SQLite）、`hashlib.scrypt`（标准库）、`pyyaml`（Coding Plan 解析） | fastapi、uvicorn、sqlalchemy、alembic、pyyaml；`cryptography` 仅当 ADR-0008 选定 AES-GCM 时引入；`psycopg` / `pymysql` 到接入周期再加 | NFR-1、ADR-0003、ADR-0008、ADR-0010 |
+| 仓储/迁移 | SQLAlchemy Core（无 ORM）+ Alembic | sqlalchemy、alembic | ADR-0010 |
 | 前端 | React 18、Vite 5 | 独立 `frontend/package.json` | NFR-1 |
 | CLI | `argparse`（标准库）+ Node 包装器转发 | 根 `package.json` 零运行时依赖 | §6、NFR-1 |
 | 桌面 | Tauri v2 + PyInstaller | 构建期依赖 | ADR-0007 |
@@ -695,7 +698,7 @@ flowchart LR
 
 ### 13.2 明确不引入
 
-Celery / RQ / Redis（ADR-0006 拒绝）、SQLAlchemy / Alembic（ADR-0005 拒绝）、JWT（ADR-0003 拒绝）、argon2-cffi（ADR-0003 拒绝）、Electron（ADR-0007 拒绝）。
+Celery / RQ / Redis（ADR-0006 拒绝）、JWT（ADR-0003 拒绝）、argon2-cffi（ADR-0003 拒绝）、SQLAlchemy **ORM**（ADR-0010 暂不引入，可后加）、Electron（ADR-0007 拒绝）。
 
 ### 13.3 测试分层
 
@@ -711,7 +714,7 @@ Celery / RQ / Redis（ADR-0006 拒绝）、SQLAlchemy / Alembic（ADR-0005 拒�
 
 | 里程碑 | 落地的架构组件 | 前置 ADR | 本文相关章节 |
 |---|---|---|---|
-| **M1 内核与流水线移植** | §5 骨架（api / services / agent / db 分层）、FR-1、FR-2 运行时、§4 S0–S10、CLI、pack 原样移植、静态托管、events/SSE；鉴权仍为一次性 token | ADR-0005、ADR-0009 | §5、§7、§8、§9.3、§12 |
+| **M1 内核与流水线移植** | §5 骨架（api / services / agent / db 分层）、FR-1、FR-2 运行时、§4 S0–S10、CLI、pack 原样移植、静态托管、events/SSE；鉴权仍为一次性 token | ADR-0009、ADR-0010 | §5、§7、§8、§9、§12 |
 | **M2 账号、RBAC 与后台作业** | auth、rbac、`require_perm` 双重校验、`actor_user_id`、jobs + worker、`202` 改造、版本化迁移正式化 | ADR-0003、0004、0006 | §6、§8.2、§9.1、§10 |
 | **M3 工作台与 UI 重组** | 前端信息架构、审批中心、权限驱动 UI、pack_proxy、审计日志页、个人设置 | ADR-0004（代理审批） | §11.1、§11.2、§12.2 |
 | **M4 桌面客户端** | Tauri 壳、runtime 适配层、sidecar 生命周期、Keychain、托盘与通知、Origin 放行 | ADR-0007、0008 | §4 模式 C/D、§11.3 |
@@ -725,7 +728,8 @@ Celery / RQ / Redis（ADR-0006 拒绝）、SQLAlchemy / Alembic（ADR-0005 拒�
 
 | # | 事项 | 现状 | 影响 | 建议处置 |
 |---|---|---|---|---|
-| 1 | ADR-0003～0009 仍为 Proposed | `deciders` 为空 | M1 依赖 0005、0009；M2 依赖 0003、0004、0006；M4 依赖 0007、0008 | 按 ROADMAP 顺序人工 Accept |
+| 1 | ADR-0003、0004、0006、0007、0008 仍为 Proposed | `deciders` 为空 | M1 前置 0009、0010 已 Accepted；M2 依赖 0003、0004、0006；M4 依赖 0007、0008 | 按 ROADMAP 顺序人工 Accept |
+| 1a | ADR-0010 引入 SQLAlchemy / Alembic 后的 PyInstaller 冻结兼容性 | 未验证 | M4 桌面端 sidecar 打包 | M4 实施时做限时 spike，结果追加到 ADR-0010 Compliance |
 | 2 | ADR-0008 静态加密算法 | ADR 写明「最终算法在实现前由人工确认」：AES-GCM（引入 `cryptography`）或 XOR 流加密 | 依赖边界（§13.1） | M4 前确认 |
 | 3 | `auto_review_escalated` 的人工裁决动作 | PRD 只定义进入条件；v3 没有任何操作接受该阶段为起点（无 API 出口） | FR-11.1「升级人工裁决」待办无法闭环 | 补 PRD：裁决后回到 `spec_fix_required` 还是 `human_spec_review`，以及对应权限码 |
 | 4 | 哪些阶段改为后台作业 | FR-13 只列出 4 个；S1 调研、S5 自动 Review、S2 Grill 问题生成是否也 `202` 未定 | 影响前端交互与 jobs 表 `action` 枚举 | 在 ADR-0006 Accept 前补充清单 |

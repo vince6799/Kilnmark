@@ -304,11 +304,12 @@
 | ADR-0002 | 产品命名 Kilnmark 与兼容策略 | 已决定 |
 | ADR-0003 | 认证与会话（scrypt/PBKDF2、服务端会话、Web Cookie + 桌面/CLI Bearer） | Proposed |
 | ADR-0004 | RBAC 权限模型（权限码 + 内置角色 + 项目级作用域，`by` 取自会话） | Proposed |
-| ADR-0005 | 数据库：SQLite + 版本化迁移，数据访问集中以便日后接 Postgres | Proposed |
+| ADR-0005 | 数据库：SQLite + 版本化迁移，数据访问集中以便日后接 Postgres | Superseded by ADR-0010 |
 | ADR-0006 | 后台作业：进程内 worker + `jobs` 表持久化 + 重启恢复 | Proposed |
 | ADR-0007 | 桌面打包：Tauri v2 + PyInstaller sidecar，会话存 OS Keychain | Proposed |
 | ADR-0008 | 多用户密钥：服务端 `secrets.json` 仅 `secret:manage` 可写不可读，静态加密 | Proposed |
-| ADR-0009 | 代码策略：从零建仓，按 PRD 分阶段移植并重写 v3 已验证模块 | Proposed |
+| ADR-0009 | 代码策略：从零建仓，按 PRD 分阶段移植并重写 v3 已验证模块 | Accepted（2026-12-31） |
+| ADR-0010 | 数据层：SQLAlchemy Core（无 ORM）+ Alembic，方言无关访问与迁移，为 PostgreSQL / MySQL 预留路径 | Accepted（2026-12-31） |
 
 ---
 

@@ -3,17 +3,18 @@
 ---
 id: 10
 title: 数据层采用 SQLAlchemy Core + Alembic：方言无关访问与版本化迁移，为 PostgreSQL / MySQL 预留路径
-status: Proposed
+status: Accepted
 date: 2026-12-31
-deciders: []
+deciders: [vince6799]
 supersedes: [0005]
 superseded_by: []
 ---
 
 ## Status
 
-Proposed | Accepted | Deprecated | Superseded（由 ADR-NNNN 取代）
-<!-- Accepted 时追加一行：Accepted by <人工姓名> on YYYY-MM-DD -->
+Accepted
+
+Accepted by vince6799 on 2026-12-31
 
 ## Context
 

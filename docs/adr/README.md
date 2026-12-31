@@ -41,5 +41,5 @@ node scripts/adr.mjs check [--changed files.txt] [--adr-not-needed] # 校验编�
 | 0007 | 桌面客户端采用 Tauri v2 + PyInstaller sidecar，支持本机与远程两种模式 | Proposed | 2026-12-29 | — | [0007-desktop-packaging-tauri-sidecar.md](0007-desktop-packaging-tauri-sidecar.md) |
 | 0008 | 多用户下的 LLM 密钥管理：服务端集中存储、只写不读、静态加密 | Proposed | 2026-12-29 | — | [0008-secrets-management-multi-user.md](0008-secrets-management-multi-user.md) |
 | 0009 | 从零建立 Kilnmark 仓库，按 PRD 分阶段移植并重写 v3 已验证模块 | Accepted | 2026-12-29 | vince6799 | [0009-greenfield-repo-with-phased-port.md](0009-greenfield-repo-with-phased-port.md) |
-| 10 | 数据层采用 SQLAlchemy Core + Alembic：方言无关访问与版本化迁移，为 PostgreSQL / MySQL 预留路径 | Proposed | 2026-12-31 | — | [0010-sqlalchemy-core-alembic-postgresql-mysql.md](0010-sqlalchemy-core-alembic-postgresql-mysql.md) |
+| 10 | 数据层采用 SQLAlchemy Core + Alembic：方言无关访问与版本化迁移，为 PostgreSQL / MySQL 预留路径 | Accepted | 2026-12-31 | vince6799 | [0010-sqlalchemy-core-alembic-postgresql-mysql.md](0010-sqlalchemy-core-alembic-postgresql-mysql.md) |
 <!-- adr-index:end -->
