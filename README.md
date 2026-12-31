@@ -20,6 +20,7 @@
 
 - 架构决策先写 ADR（`npm run adr -- new "..."`），Agent 只能起草 **Proposed**；**Accepted 只能由人工**执行 `node scripts/adr.mjs accept NNNN --by "<姓名>"`。
 - `npm run adr:check && npm test` 必须通过；受保护路径变更必须附带 ADR 或 `--adr-not-needed`。
+- 不确定的事不瞎猜：按 Grill 格式向人工提问（≥ 2 个方案 + 优缺点 + 推荐），确认后再做；实现遵循 TDD（先写失败测试，再写实现）。
 
 ## 快速开始（仓库脚手架阶段）
 
