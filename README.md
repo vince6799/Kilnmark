@@ -12,6 +12,7 @@
 | 文档 | 内容 |
 |------|------|
 | [`docs/PRD.md`](docs/PRD.md) | 完整产品需求：v3 已实现功能（平台内核、full-dev S0–S10、Web、CLI、`ui-flow pack`）+ v4 新增（账号、RBAC、工作台、桌面端、更名） |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | 高层架构（HLD）：上下文 / 容器 / 部署视图、内核分层与模块、鉴权链路、Agent 沙箱边界、流水线状态机、数据与安全架构、pack 集成、未决事项（只综合 PRD 与 ADR，不引入新决策） |
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | 里程碑与验收 |
 | [`docs/adr/README.md`](docs/adr/README.md) | ADR 开发规则（参考 [adr.github.io](https://adr.github.io)）与索引 |
 
