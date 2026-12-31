@@ -10,12 +10,13 @@
 |---|---|
 | 里程碑 | **M1 内核与流水线移植** |
 | 周期 | **R1 内核骨架 + FR-1** |
-| 阶段 | **S5 Spec review · r3 待复审**（r1 2/9/7、r2 1/5/6 均已修订为 spec_version 3；r3 仍有 blocker 则升级人工） |
+| 阶段 | **S5 r3 仍有 blocker → 升级人工裁决**（r3：1 blocker / 2 major / 6 minor；r1 18/18、r2 9/12 已解决） |
 | 当前任务 | —（Coding Plan 待 Spec Approve 后生成） |
 | 更新时间 | 2026-12-31 |
 
 ## 已完成（最近）
 
+- 2026-12-31 · **R1 S5 r3 评审**（`docs/review/R1-spec-r3.md`）：has blocker 1/2/6；前两轮 27 条中 26 已解决。格式修复：恢复被回退的 ADR-0005、`adr.mjs` id 补零、md-check 新增 MD009（表格内禁反斜杠管道符）并消除 14 处。
 - 2026-12-31 · **R1 S5 r2 评审**（全新会话，`docs/review/R1-spec-r2.md`）：r1 的 18 条 17 已解决 / 1 部分；新增 1 blocker（`env.py` 无参取引擎导致迁移跑到真实数据目录）、5 major（原样搬运声明与 v3 测试代码不符：`connect` 导出、`is_default` 清旧默认、`llm_profile_id` 字段、pydantic 422、201 响应字段）、6 minor；已全部修订为 **spec_version 3**（§7）。
 - 2026-12-31 · **R1 S5 r1 评审**（全新会话，`docs/review/R1-spec-r1.md`）：has blocker —— 2 blocker（`on_conflict_do_update` 方言专有；`events.py` 在仓储层外写查询）、9 major、7 minor；已全部修订为 `docs/spec/R1.md` **spec_version 2**（§7 修订记录）；ARCHITECTURE §9.1 `events` 列名同步。
 - 2026-12-31 · **治理：Markdown 格式守卫**（所有者要求，非 R1 周期任务，无 Coding Plan 任务号）：新增 `scripts/md-check.mjs`（12 条规则：表格列数、段落内管道符转义误用、围栏闭合、表格空行、标题层级、围栏语言、行内代码配对、相对链接、Mermaid ×4）+ `tests/md-check.test.mjs`（15 例）+ `adr.mjs` 索引渲染补空行（+1 例）；`npm run docs:check` 并串联进 `npm test`；修复仓库内 10 处真实格式问题；PROCESS §3.5 修正指引。Node 测试 4 → 20。
@@ -34,7 +35,10 @@
 
 ## 待决策 / 阻塞
 
-- 无阻塞。R1 方向已全部落定（ADR-0009、0010 Accepted；grill G1–G3 已澄清）。
+- **R1 Spec r3 升级人工**（PROCESS §4.7：第 3 轮仍有 blocker）：等待所有者选择 —— A 按 r3 findings 出 v4 并做 r4（需同意突破 3 轮上限）/ B 接受 v3 并把 r3 的 3 条列为 Coding Plan 必处理的已知偏差 / C 暂停人工审阅。
+- r3 findings 摘要：① blocker：v3 测试导入 `app.profiles` / `app.projects`，与 Spec 的 `services/` 路径不符（需授权改 2 行导入 + 1 行 `text` 导入）；② major：守卫 ① 含 `PRAGMA` 但范围含 `connection.py`（自相矛盾）；③ major：`profile` 响应形状未定义（`has_key` 等）。
+- 评审会话副作用：r3 会话期间 `docs/adr/0005` 被回退到初始版本（未提交），已 `git checkout HEAD --` 恢复；后续评审提示词需明确禁止 `git checkout / restore / stash`。
+- 网络：GitHub 443 超时，`66e6ae3` 之后提交待推送。R1 方向已全部落定（ADR-0009、0010 Accepted；grill G1–G3 已澄清）。
 - 提醒：M2 开工前需人工 Accept ADR-0003、0004、0006（不阻塞 M1）；M4 前需验证 SQLAlchemy 的 PyInstaller 冻结（ARCHITECTURE §15 第 1a 项）。
 
 ## 下一步
