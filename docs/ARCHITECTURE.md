@@ -512,7 +512,7 @@ erDiagram
 | 需求与流水线 | `requirements` `adrs` `rounds` `decisions` | `requirements.stage / spec_version / stale`、`adrs.domain / status / deciders`、`decisions.kind` | §4 |
 | 任务与运行 | `tasks` `task_runs` | `tasks.files / allowed_commands / depends_on / tdd`、`task_runs.red_tests / green_tests / commit_sha` | FR-2、§4 S8 |
 | 后台作业（v4 启用） | `jobs` | `action / status / owner_user_id / result` | FR-13、ADR-0006 |
-| 审计 | `events` | `project_id / requirement_id / kind / payload / actor_user_id` | NFR-4、FR-16 |
+| 审计 | `events` | `project_id / type / payload / created_at`（R1 按 v3 列名 `type`；`requirement_id` / `actor_user_id` 由 M2 迁移追加） | NFR-4、FR-16 |
 | 迁移 | `alembic_version` | `version_num`（Alembic 管理） | ADR-0010 |
 
 **历史行标记**：v3 迁移导入的数据 `actor_user_id = NULL` 并在 UI 显示 `legacy`（FR-16）。

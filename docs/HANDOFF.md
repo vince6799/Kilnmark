@@ -10,12 +10,13 @@
 |---|---|
 | 里程碑 | **M1 内核与流水线移植** |
 | 周期 | **R1 内核骨架 + FR-1** |
-| 阶段 | **S5 Spec review**（`docs/spec/R1.md` v1 已起草，待 clean-agent review） |
+| 阶段 | **S5 Spec review · r2 待复审**（r1：2 blocker / 9 major / 7 minor，已全部修订为 spec_version 2） |
 | 当前任务 | —（Coding Plan 待 Spec Approve 后生成） |
 | 更新时间 | 2026-12-31 |
 
 ## 已完成（最近）
 
+- 2026-12-31 · **R1 S5 r1 评审**（全新会话，`docs/review/R1-spec-r1.md`）：has blocker —— 2 blocker（`on_conflict_do_update` 方言专有；`events.py` 在仓储层外写查询）、9 major、7 minor；已全部修订为 `docs/spec/R1.md` **spec_version 2**（§7 修订记录）；ARCHITECTURE §9.1 `events` 列名同步。
 - 2026-12-31 · **治理：Markdown 格式守卫**（所有者要求，非 R1 周期任务，无 Coding Plan 任务号）：新增 `scripts/md-check.mjs`（12 条规则：表格列数、段落内管道符转义误用、围栏闭合、表格空行、标题层级、围栏语言、行内代码配对、相对链接、Mermaid ×4）+ `tests/md-check.test.mjs`（15 例）+ `adr.mjs` 索引渲染补空行（+1 例）；`npm run docs:check` 并串联进 `npm test`；修复仓库内 10 处真实格式问题；PROCESS §3.5 修正指引。Node 测试 4 → 20。
 - 2026-12-31 · **R1 S4 门禁通过**，`docs/spec/R1.md` v1 已起草（`f849c98`）。
 - 2026-12-31 · **R1 S3**：所有者在 S4 门禁前要求数据层为 PostgreSQL / MySQL 预留余地（grill G3 → 方案 B）；新建 **ADR-0010**「SQLAlchemy Core + Alembic」并取代 ADR-0005。
@@ -37,9 +38,9 @@
 
 ## 下一步
 
-1. **S5 clean-agent review** `docs/spec/R1.md`（全新会话，只给 Spec + PRD FR-1 + ADR-0009/0010 + ARCHITECTURE §5/§9 + 评审标准；≤3 轮）→ `docs/review/R1-spec-r1.md`。
+1. **S5 r2 复审**：全新 `pi -p --no-session` 会话审 `docs/spec/R1.md` spec_version 2，输入同 r1（另加 `docs/review/R1-spec-r1.md` 供核对修订），产出 `docs/review/R1-spec-r2.md`；clean → S7 人工 Approve；仍有 blocker → r3（上限 3 轮，超轮升级人工）。
 2. Spec 完成后 → **S5 clean-agent review**（全新会话，≤3 轮）→ **S7 人工 Approve** → **S8 Coding Plan**（人工确认）→ TDD。
-3. 第一动作：发起 S5 review 会话。Spec §6 列出了 4 个需重点审查的设计取舍（data_dir 签名、JSON 列 Text、Boolean 列、可编辑安装）。
+3. 第一动作：发起 r2 复审会话（提示词模板同 r1，改被审版本与输出文件名）。
 
 ## 相关文件
 
