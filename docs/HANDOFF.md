@@ -10,12 +10,13 @@
 |---|---|
 | 里程碑 | **M1 内核与流水线移植** |
 | 周期 | **R1 内核骨架 + FR-1** |
-| 阶段 | **S5 Spec review · r2 待复审**（r1：2 blocker / 9 major / 7 minor，已全部修订为 spec_version 2） |
+| 阶段 | **S5 Spec review · r3 待复审**（r1 2/9/7、r2 1/5/6 均已修订为 spec_version 3；r3 仍有 blocker 则升级人工） |
 | 当前任务 | —（Coding Plan 待 Spec Approve 后生成） |
 | 更新时间 | 2026-12-31 |
 
 ## 已完成（最近）
 
+- 2026-12-31 · **R1 S5 r2 评审**（全新会话，`docs/review/R1-spec-r2.md`）：r1 的 18 条 17 已解决 / 1 部分；新增 1 blocker（`env.py` 无参取引擎导致迁移跑到真实数据目录）、5 major（原样搬运声明与 v3 测试代码不符：`connect` 导出、`is_default` 清旧默认、`llm_profile_id` 字段、pydantic 422、201 响应字段）、6 minor；已全部修订为 **spec_version 3**（§7）。
 - 2026-12-31 · **R1 S5 r1 评审**（全新会话，`docs/review/R1-spec-r1.md`）：has blocker —— 2 blocker（`on_conflict_do_update` 方言专有；`events.py` 在仓储层外写查询）、9 major、7 minor；已全部修订为 `docs/spec/R1.md` **spec_version 2**（§7 修订记录）；ARCHITECTURE §9.1 `events` 列名同步。
 - 2026-12-31 · **治理：Markdown 格式守卫**（所有者要求，非 R1 周期任务，无 Coding Plan 任务号）：新增 `scripts/md-check.mjs`（12 条规则：表格列数、段落内管道符转义误用、围栏闭合、表格空行、标题层级、围栏语言、行内代码配对、相对链接、Mermaid ×4）+ `tests/md-check.test.mjs`（15 例）+ `adr.mjs` 索引渲染补空行（+1 例）；`npm run docs:check` 并串联进 `npm test`；修复仓库内 10 处真实格式问题；PROCESS §3.5 修正指引。Node 测试 4 → 20。
 - 2026-12-31 · **R1 S4 门禁通过**，`docs/spec/R1.md` v1 已起草（`f849c98`）。
@@ -38,7 +39,7 @@
 
 ## 下一步
 
-1. **S5 r2 复审**：全新 `pi -p --no-session` 会话审 `docs/spec/R1.md` spec_version 2，输入同 r1（另加 `docs/review/R1-spec-r1.md` 供核对修订），产出 `docs/review/R1-spec-r2.md`；clean → S7 人工 Approve；仍有 blocker → r3（上限 3 轮，超轮升级人工）。
+1. **S5 r3 复审**：全新 `pi -p --no-session` 会话审 `docs/spec/R1.md` spec_version 3，输入同 r2（加 `docs/review/R1-spec-r2.md`），产出 `docs/review/R1-spec-r3.md`；clean → S7 人工 Approve；仍有 blocker → 停止，升级人工裁决。
 2. Spec 完成后 → **S5 clean-agent review**（全新会话，≤3 轮）→ **S7 人工 Approve** → **S8 Coding Plan**（人工确认）→ TDD。
 3. 第一动作：发起 r2 复审会话（提示词模板同 r1，改被审版本与输出文件名）。
 
