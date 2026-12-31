@@ -36,9 +36,9 @@ node scripts/adr.mjs check [--changed files.txt] [--adr-not-needed] # 校验编�
 | 0002 | 产品命名 Kilnmark（窑印）与 ui-flow 兼容策略 | Accepted | 2026-12-29 | vince6799 | [0002-product-naming-kilnmark-and-rebrand.md](0002-product-naming-kilnmark-and-rebrand.md) |
 | 0003 | 账号密码认证、服务端会话与绑定用户的 API Token | Proposed | 2026-12-29 | — | [0003-authentication-sessions-and-api-tokens.md](0003-authentication-sessions-and-api-tokens.md) |
 | 0004 | RBAC 权限模型：权限码 + 内置角色 + 项目级作用域 | Proposed | 2026-12-29 | — | [0004-rbac-permission-model.md](0004-rbac-permission-model.md) |
-| 0005 | 数据库继续使用 SQLite（WAL）并引入版本化迁移 | Proposed | 2026-12-29 | — | [0005-sqlite-with-versioned-migrations.md](0005-sqlite-with-versioned-migrations.md) |
+| 0005 | 数据库继续使用 SQLite（WAL）并引入版本化迁移 | Accepted | 2026-12-29 | vince6799 | [0005-sqlite-with-versioned-migrations.md](0005-sqlite-with-versioned-migrations.md) |
 | 0006 | 后台作业采用进程内 worker 线程池 + 持久化 jobs 表 | Proposed | 2026-12-29 | — | [0006-background-jobs-in-process-workers.md](0006-background-jobs-in-process-workers.md) |
 | 0007 | 桌面客户端采用 Tauri v2 + PyInstaller sidecar，支持本机与远程两种模式 | Proposed | 2026-12-29 | — | [0007-desktop-packaging-tauri-sidecar.md](0007-desktop-packaging-tauri-sidecar.md) |
 | 0008 | 多用户下的 LLM 密钥管理：服务端集中存储、只写不读、静态加密 | Proposed | 2026-12-29 | — | [0008-secrets-management-multi-user.md](0008-secrets-management-multi-user.md) |
-| 0009 | 从零建立 Kilnmark 仓库，按 PRD 分阶段移植并重写 v3 已验证模块 | Proposed | 2026-12-29 | — | [0009-greenfield-repo-with-phased-port.md](0009-greenfield-repo-with-phased-port.md) |
+| 0009 | 从零建立 Kilnmark 仓库，按 PRD 分阶段移植并重写 v3 已验证模块 | Accepted | 2026-12-29 | vince6799 | [0009-greenfield-repo-with-phased-port.md](0009-greenfield-repo-with-phased-port.md) |
 <!-- adr-index:end -->

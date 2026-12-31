@@ -3,16 +3,18 @@
 ---
 id: 0005
 title: 数据库继续使用 SQLite（WAL）并引入版本化迁移
-status: Proposed
+status: Accepted
 date: 2026-12-29
-deciders: []
+deciders: [vince6799]
 supersedes: []
 superseded_by: []
 ---
 
 ## Status
 
-Proposed
+Accepted
+
+Accepted by vince6799 on 2026-12-31
 
 ## Context
 

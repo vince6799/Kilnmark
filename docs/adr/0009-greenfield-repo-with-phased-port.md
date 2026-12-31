@@ -3,16 +3,18 @@
 ---
 id: 0009
 title: 从零建立 Kilnmark 仓库，按 PRD 分阶段移植并重写 v3 已验证模块
-status: Proposed
+status: Accepted
 date: 2026-12-29
-deciders: []
+deciders: [vince6799]
 supersedes: []
 superseded_by: []
 ---
 
 ## Status
 
-Proposed
+Accepted
+
+Accepted by vince6799 on 2026-12-31
 
 ## Context
 
